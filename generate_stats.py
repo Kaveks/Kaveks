@@ -4,21 +4,23 @@ Generate GitHub stats images, each in a dark and a light variant:
     stats-dark.png      stats-light.png        numbers and streaks card
     languages-dark.png  languages-light.png    top languages card
 
-Mirrors what the old third-party widgets showed:
-  - github-readme-stats card: stars, commits (all time, incl. private),
-    pull requests, issues, repositories contributed to
-  - top languages card: top 8 languages by code size
-  - streak-stats card: total contributions, current streak, longest streak
+Mirrors the third-party widgets while reconciling contribution totals:
+- streak-stats style: total contributions, current streak, longest streak
+  from the daily contribution calendar
+- github-readme-stats style: stars, commits (incl. private/restricted),
+  pull requests, issues, reviews/other contributions, and repositories
+  contributed to
+- top languages card: top 8 languages by code size
 
 Usage:
     python generate_stats.py <github_username> <github_token>
 
-Private commits and private repo languages are only visible to a
-token that can see them (a classic personal access token with the repo scope).
+Private commits and private repo languages require a token with access
+to those private repositories and private contribution visibility enabled.
 """
 
-import sys
 import json
+import sys
 import urllib.request
 from collections import defaultdict
 from datetime import date, datetime, timezone
@@ -34,9 +36,6 @@ USER_QUERY = """
 query($login: String!) {
   user(login: $login) {
     createdAt
-    pullRequests { totalCount }
-    openIssues: issues(states: OPEN) { totalCount }
-    closedIssues: issues(states: CLOSED) { totalCount }
     repositoriesContributedTo(
       first: 1
       contributionTypes: [COMMIT, ISSUE, PULL_REQUEST, REPOSITORY]
@@ -67,6 +66,10 @@ query($login: String!, $from: DateTime!, $to: DateTime!) {
     contributionsCollection(from: $from, to: $to) {
       totalCommitContributions
       restrictedContributionsCount
+      totalPullRequestContributions
+      totalIssueContributions
+      totalPullRequestReviewContributions
+      totalRepositoryContributions
       contributionCalendar {
         weeks { contributionDays { date contributionCount } }
       }
@@ -94,28 +97,40 @@ def gql(query, variables, token):
 
 
 def fetch_years(username, token, start_year):
-    """Walk every year since account creation.
-
-    Returns (all_time_commits, sorted [(date, count), ...]). Private
-    contributions are added to the commit total, as count_private=true did.
-    """
+    """Walk every year since account creation and sum all contribution types."""
     now = datetime.now(timezone.utc)
     today = now.date()
     days = {}
-    commits = 0
+    totals = {
+        "commits": 0,
+        "restricted": 0,
+        "prs": 0,
+        "issues": 0,
+        "reviews": 0,
+        "repos": 0,
+    }
+
     for year in range(start_year, now.year + 1):
         start = f"{year}-01-01T00:00:00Z"
         end = now.strftime(TS_FORMAT) if year == now.year else f"{year}-12-31T23:59:59Z"
-        data = gql(
+        cc = gql(
             YEAR_QUERY, {"login": username, "from": start, "to": end}, token
         )["user"]["contributionsCollection"]
-        commits += data["totalCommitContributions"] + data["restrictedContributionsCount"]
-        for week in data["contributionCalendar"]["weeks"]:
+
+        totals["commits"] += cc["totalCommitContributions"]
+        totals["restricted"] += cc["restrictedContributionsCount"]
+        totals["prs"] += cc["totalPullRequestContributions"]
+        totals["issues"] += cc["totalIssueContributions"]
+        totals["reviews"] += cc["totalPullRequestReviewContributions"]
+        totals["repos"] += cc["totalRepositoryContributions"]
+
+        for week in cc["contributionCalendar"]["weeks"]:
             for day in week["contributionDays"]:
                 d = date.fromisoformat(day["date"])
                 if d.year == year and d <= today:
                     days[d] = day["contributionCount"]
-    return commits, sorted(days.items())
+
+    return totals, sorted(days.items())
 
 
 def compute_streaks(days, today):
@@ -171,18 +186,21 @@ def fetch_stats(username, token):
             break
         cursor = repos["pageInfo"]["endCursor"]
 
-    commits, days = fetch_years(username, token, created.year)
+    totals, days = fetch_years(username, token, created.year)
     streaks = compute_streaks(days, now.date())
+
+    all_commits = totals["commits"] + totals["restricted"]
+    reviews_and_other = totals["reviews"] + totals["repos"]
 
     return {
         "created": created.date(),
         "streaks": streaks,
         "items": [
             ("Total stars", stars),
-            ("Total commits", commits),
-            ("Pull requests", user["pullRequests"]["totalCount"]),
-            ("Issues", user["openIssues"]["totalCount"] + user["closedIssues"]["totalCount"]),
-            ("Contributed to", user["repositoriesContributedTo"]["totalCount"]),
+            ("Total commits", all_commits),
+            ("Pull requests", totals["prs"]),
+            ("Issues", totals["issues"]),
+            ("Reviews & repos", reviews_and_other),
         ],
         "lang_size": dict(lang_size),
         "lang_color": lang_color,
