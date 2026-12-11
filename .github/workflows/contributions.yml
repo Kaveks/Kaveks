@@ -67,7 +67,7 @@ jobs:
           fi
 
   update-stats:
-    name: Update stats card
+    name: Update stats cards
     runs-on: ubuntu-latest
     needs: update-graph
     if: ${{ !cancelled() }}
@@ -85,35 +85,43 @@ jobs:
       - name: Install dependencies
         run: make install
 
-      - name: Generate stats card
+      - name: Generate stats cards
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.STATS_TOKEN || secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
         run: make generate-stats
 
       - name: Commit and push if changed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          BASE: stats
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           gh auth setup-git
 
           HASH=$(git rev-parse --short HEAD)
-          NEW_NAME="${BASE}_${HASH}.png"
-          CURRENT=$(git ls-files "${BASE}_*.png" | head -1)
+          CHANGED=0
 
-          if [ -n "$CURRENT" ] && cmp -s "${BASE}.png" "$CURRENT"; then
-            echo "No changes to commit"
-            rm "${BASE}.png"
-          else
-            [ -n "$CURRENT" ] && git rm -f "$CURRENT"
-            mv "${BASE}.png" "$NEW_NAME"
-            git add "$NEW_NAME"
-            sed -i -E "s|${BASE}_[a-f0-9]{7}\.png|${NEW_NAME}|g" README.md
-            git add README.md
-            git commit -m "chore: update stats card [${HASH}]"
+          for BASE in stats-dark stats-light languages-dark languages-light; do
+            NEW_NAME="${BASE}_${HASH}.png"
+            CURRENT=$(git ls-files "${BASE}_*.png" | head -1)
+
+            if [ -n "$CURRENT" ] && cmp -s "${BASE}.png" "$CURRENT"; then
+              rm "${BASE}.png"
+            else
+              [ -n "$CURRENT" ] && git rm -f "$CURRENT"
+              mv "${BASE}.png" "$NEW_NAME"
+              git add "$NEW_NAME"
+              sed -i -E "s|${BASE}_[a-f0-9]{7}\.png|${NEW_NAME}|g" README.md
+              git add README.md
+              CHANGED=1
+            fi
+          done
+
+          if [ "$CHANGED" = "1" ]; then
+            git commit -m "chore: update stats cards [${HASH}]"
             git pull --rebase origin main
             git push
+          else
+            echo "No changes to commit"
           fi
