@@ -99,7 +99,19 @@
 ### GitHub stats
 
 <p align="center">
-  <img src="stats_6003bdb.png" alt="GitHub stats" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="stats-dark_0000000.png">
+    <source media="(prefers-color-scheme: light)" srcset="stats-light_0000000.png">
+    <img alt="GitHub stats" src="stats-light_0000000.png" width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="languages-dark_0000000.png">
+    <source media="(prefers-color-scheme: light)" srcset="languages-light_0000000.png">
+    <img alt="Top languages" src="languages-light_0000000.png" width="100%">
+  </picture>
 </p>
 
 <!-- <p align="center">
