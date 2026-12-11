@@ -186,7 +186,8 @@ def plot_contributions(data, username, output_path, years_window=None):
 
     total = sum(yearly.values())
     span = f"{years[0]}\u2013{years[-1]}" if len(years) > 1 else f"{years[0]}"
-    fig.suptitle(f"@{username}  \u2014  {total:,} contributions  \u2014  {span}",
+    # fig.suptitle(f"@{username}  \u2014  {total:,} contributions  \u2014  {span}",
+    fig.suptitle(f"@{username}  ·  {total:,} contributions  ·  {span}",
                  fontsize=14, fontweight="bold", y=1.02, color="#ffffff")
     plt.savefig(output_path, dpi=150, bbox_inches="tight", facecolor=bg, edgecolor="none")
     plt.close(fig)

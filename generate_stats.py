@@ -306,7 +306,7 @@ def render_stats(username, data, theme, path):
     # Left: Total Contributions
     cv.text(18, 25.5, f"{streaks['total']:,}", 21, t["fg"], "bold", "center")
     cv.text(18, 15.0, "Total Contributions", 11.5, t["fg"], "normal", "center")
-    cv.text(18, 8.2, f"{fmt_date(data['created'])} - Present", 9.0, t["muted"], "normal", "center")
+    cv.text(18, 8.2, f"{fmt_date(data['created'])} - {fmt_date(data['updated'])}", 9.0, t["muted"], "normal", "center")
 
     # Center: Current Streak with ring and flame at top
     ring_y = 26.2
