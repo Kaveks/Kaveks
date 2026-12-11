@@ -190,7 +190,8 @@ def fetch_stats(username, token):
     streaks = compute_streaks(days, now.date())
 
     all_commits = totals["commits"] + totals["restricted"]
-    reviews_and_other = totals["reviews"] + totals["repos"]
+    #reviews_and_other = totals["reviews"] + totals["repos"]
+    reviews_and_other = totals["reviews"]
 
     return {
         "created": created.date(),
