@@ -100,17 +100,17 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="stats-dark_22bb299.png">
-    <source media="(prefers-color-scheme: light)" srcset="stats-light_22bb299.png">
-    <img alt="GitHub stats" src="stats-light_22bb299.png" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="stats-dark_1f6f4e7.png">
+    <source media="(prefers-color-scheme: light)" srcset="stats-light_1f6f4e7.png">
+    <img alt="GitHub stats" src="stats-light_1f6f4e7.png" width="100%">
   </picture>
 </p>
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="languages-dark_a9c923b.png">
-    <source media="(prefers-color-scheme: light)" srcset="languages-light_a9c923b.png">
-    <img alt="Top languages" src="languages-light_a9c923b.png" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="languages-dark_1f6f4e7.png">
+    <source media="(prefers-color-scheme: light)" srcset="languages-light_1f6f4e7.png">
+    <img alt="Top languages" src="languages-light_1f6f4e7.png" width="100%">
   </picture>
 </p>
 
