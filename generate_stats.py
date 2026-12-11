@@ -1,45 +1,34 @@
 """
 Generate GitHub stats images, each in a dark and a light variant:
 
-    stats-dark.png      stats-light.png        numbers and streaks card
+    stats-dark.png      stats-light.png        total contributions and streaks card
     languages-dark.png  languages-light.png    top languages card
-
-Mirrors the third-party widgets while reconciling contribution totals:
-- streak-stats style: total contributions, current streak, longest streak
-  from the daily contribution calendar
-- github-readme-stats style: stars, commits (incl. private/restricted),
-  pull requests, issues, reviews/other contributions, and repositories
-  contributed to
-- top languages card: top 8 languages by code size
 
 Usage:
     python generate_stats.py <github_username> <github_token>
 
-Private commits and private repo languages require a token with access
+Private contributions and private repo languages require a token with access
 to those private repositories and private contribution visibility enabled.
 """
 
 import json
+import math
 import sys
 import urllib.request
 from collections import defaultdict
 from datetime import date, datetime, timezone
 
 import matplotlib.pyplot as plt
-from matplotlib.patches import Circle, FancyBboxPatch, Rectangle
+from matplotlib.patches import Arc, Circle, FancyBboxPatch, Polygon, Rectangle
 
 API = "https://api.github.com/graphql"
 TS_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 TOP_LANGS = 8
 
-USER_QUERY = """
+CREATED_QUERY = """
 query($login: String!) {
   user(login: $login) {
     createdAt
-    repositoriesContributedTo(
-      first: 1
-      contributionTypes: [COMMIT, ISSUE, PULL_REQUEST, REPOSITORY]
-    ) { totalCount }
   }
 }
 """
@@ -50,7 +39,6 @@ query($login: String!, $cursor: String) {
     repositories(first: 100, after: $cursor, ownerAffiliations: OWNER, isFork: false) {
       pageInfo { hasNextPage endCursor }
       nodes {
-        stargazerCount
         languages(first: 10, orderBy: {field: SIZE, direction: DESC}) {
           edges { size node { name color } }
         }
@@ -64,12 +52,6 @@ YEAR_QUERY = """
 query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
     contributionsCollection(from: $from, to: $to) {
-      totalCommitContributions
-      restrictedContributionsCount
-      totalPullRequestContributions
-      totalIssueContributions
-      totalPullRequestReviewContributions
-      totalRepositoryContributions
       contributionCalendar {
         weeks { contributionDays { date contributionCount } }
       }
@@ -96,41 +78,26 @@ def gql(query, variables, token):
     return payload["data"]
 
 
-def fetch_years(username, token, start_year):
-    """Walk every year since account creation and sum all contribution types."""
+def fetch_days(username, token, start_year):
+    """Walk every year since account creation and collect daily contribution counts."""
     now = datetime.now(timezone.utc)
     today = now.date()
     days = {}
-    totals = {
-        "commits": 0,
-        "restricted": 0,
-        "prs": 0,
-        "issues": 0,
-        "reviews": 0,
-        "repos": 0,
-    }
 
     for year in range(start_year, now.year + 1):
         start = f"{year}-01-01T00:00:00Z"
         end = now.strftime(TS_FORMAT) if year == now.year else f"{year}-12-31T23:59:59Z"
-        cc = gql(
+        cal = gql(
             YEAR_QUERY, {"login": username, "from": start, "to": end}, token
-        )["user"]["contributionsCollection"]
+        )["user"]["contributionsCollection"]["contributionCalendar"]
 
-        totals["commits"] += cc["totalCommitContributions"]
-        totals["restricted"] += cc["restrictedContributionsCount"]
-        totals["prs"] += cc["totalPullRequestContributions"]
-        totals["issues"] += cc["totalIssueContributions"]
-        totals["reviews"] += cc["totalPullRequestReviewContributions"]
-        totals["repos"] += cc["totalRepositoryContributions"]
-
-        for week in cc["contributionCalendar"]["weeks"]:
+        for week in cal["weeks"]:
             for day in week["contributionDays"]:
                 d = date.fromisoformat(day["date"])
                 if d.year == year and d <= today:
                     days[d] = day["contributionCount"]
 
-    return totals, sorted(days.items())
+    return sorted(days.items())
 
 
 def compute_streaks(days, today):
@@ -165,10 +132,10 @@ def compute_streaks(days, today):
 
 def fetch_stats(username, token):
     now = datetime.now(timezone.utc)
-    user = gql(USER_QUERY, {"login": username}, token)["user"]
-    created = datetime.fromisoformat(user["createdAt"].replace("Z", "+00:00"))
+    today = now.date()
+    user = gql(CREATED_QUERY, {"login": username}, token)["user"]
+    created = datetime.fromisoformat(user["createdAt"].replace("Z", "+00:00")).date()
 
-    stars = 0
     lang_size = defaultdict(int)
     lang_color = {}
     cursor = None
@@ -177,7 +144,6 @@ def fetch_stats(username, token):
             "user"
         ]["repositories"]
         for repo in repos["nodes"]:
-            stars += repo["stargazerCount"]
             for edge in repo["languages"]["edges"]:
                 name = edge["node"]["name"]
                 lang_size[name] += edge["size"]
@@ -186,23 +152,13 @@ def fetch_stats(username, token):
             break
         cursor = repos["pageInfo"]["endCursor"]
 
-    totals, days = fetch_years(username, token, created.year)
-    streaks = compute_streaks(days, now.date())
-
-    all_commits = totals["commits"] + totals["restricted"]
-    #reviews_and_other = totals["reviews"] + totals["repos"]
-    reviews_and_other = totals["reviews"]
+    days = fetch_days(username, token, created.year)
+    streaks = compute_streaks(days, today)
 
     return {
-        "created": created.date(),
+        "created": created,
+        "today": today,
         "streaks": streaks,
-        "items": [
-            ("Total stars", stars),
-            ("Total commits", all_commits),
-            ("Pull requests", totals["prs"]),
-            ("Issues", totals["issues"]),
-            ("Reviews & repos", reviews_and_other),
-        ],
         "lang_size": dict(lang_size),
         "lang_color": lang_color,
     }
@@ -210,25 +166,27 @@ def fetch_stats(username, token):
 
 THEMES = {
     "dark": {
-        "card": "#1a1b27",
-        "tile": "#24283b",
-        "border": "#3b4261",
-        "title": "#ffffff",
-        "fg": "#c0caf5",
-        "muted": "#9aa5ce",
+        "card": "#121316",
+        "tile": "#18191c",
+        "border": "#30343a",
+        "divider": "#444950",
+        "title": "#f0f6fc",
+        "fg": "#f0f6fc",
+        "muted": "#9ea7b3",
         "blue": "#7aa2f7",
-        "amber": "#e0af68",
+        "amber": "#f08800",
         "green": "#9ece6a",
     },
     "light": {
         "card": "#ffffff",
         "tile": "#f6f8fa",
         "border": "#d0d7de",
+        "divider": "#d0d7de",
         "title": "#1f2328",
         "fg": "#1f2328",
         "muted": "#59636e",
         "blue": "#0969da",
-        "amber": "#9a6700",
+        "amber": "#d97706",
         "green": "#1a7f37",
     },
 }
@@ -236,6 +194,18 @@ THEMES = {
 
 def fmt_date(d):
     return f"{d:%b} {d.day}, {d.year}"
+
+
+def fmt_short_date(d):
+    return f"{d:%b} {d.day}"
+
+
+def fmt_current_sub(streak, today):
+    if streak["length"] == 0:
+        return fmt_short_date(today)
+    if streak["start"] == streak["end"]:
+        return fmt_short_date(streak["start"])
+    return f"{fmt_short_date(streak['start'])} - {fmt_short_date(streak['end'])}"
 
 
 def fmt_range(streak, empty_text):
@@ -275,16 +245,17 @@ def visible(color, theme):
 class Canvas:
     """A 100-unit wide drawing surface sized so one unit is 0.1 inch."""
 
-    def __init__(self, height, theme):
+    def __init__(self, width, height, theme, radius=1.2):
         self.theme = theme
-        self.fig = plt.figure(figsize=(10, height / 10))
+        self.fig = plt.figure(figsize=(width / 10, height / 10))
         self.ax = self.fig.add_axes([0, 0, 1, 1])
-        self.ax.set_xlim(0, 100)
+        self.ax.set_xlim(0, width)
         self.ax.set_ylim(0, height)
         self.ax.axis("off")
-        self.box(0.5, 0.5, 99, height - 1, theme["card"], theme["border"], radius=2.5)
+        self.box(0.4, 0.4, width - 0.8, height - 0.8,
+                 theme["card"], theme["border"], radius=radius, lw=1.1)
 
-    def box(self, x, y, w, h, face, edge="none", radius=1.6, lw=1.0):
+    def box(self, x, y, w, h, face, edge="none", radius=1.2, lw=1.0):
         patch = FancyBboxPatch(
             (x, y), w, h,
             boxstyle=f"round,pad=0,rounding_size={radius}",
@@ -303,47 +274,65 @@ class Canvas:
         print(f"Saved {path}")
 
 
+def draw_flame(ax, cx, cy, size, color):
+    """Draw a compact flame icon centered at (cx, cy)."""
+    pts = []
+    steps = 36
+    for i in range(steps):
+        t = i / (steps - 1)
+        angle = math.pi * (1.0 - t)
+        rx = size * 0.52 * (1.0 - 0.35 * t)
+        ry = size * 0.65 * (1.0 - 0.25 * t)
+        pts.append((cx + rx * math.cos(angle), cy - size * 0.1 + ry * math.sin(angle)))
+    tip = (cx + size * 0.06, cy + size * 0.85)
+    inner_right = (cx + size * 0.24, cy + size * 0.25)
+    inner_left = (cx - size * 0.14, cy + size * 0.12)
+    poly = Polygon(
+        pts + [inner_left, tip, inner_right],
+        closed=True, facecolor=color, edgecolor="none",
+    )
+    ax.add_patch(poly)
+
+
 def render_stats(username, data, theme, path):
     t = theme
-    cv = Canvas(50, t)
+    cv = Canvas(100, 42, t, radius=1.2)
     ax = cv.ax
 
-    cv.text(5, 44.5, f"@{username}", 19, t["title"], "bold")
-    cv.text(95, 44.5, "GitHub stats", 10, t["muted"], ha="right")
-
     streaks = data["streaks"]
-    cv.box(5, 20, 90, 19, t["tile"], t["border"], lw=0.6)
-    ax.plot([35, 35], [22.5, 36.5], color=t["border"], linewidth=0.8)
-    ax.plot([65, 65], [22.5, 36.5], color=t["border"], linewidth=0.8)
+    ax.plot([34, 34], [6.5, 35.5], color=t["divider"], linewidth=0.9)
+    ax.plot([66, 66], [6.5, 35.5], color=t["divider"], linewidth=0.9)
 
-    cols = [
-        (20, f"{streaks['total']:,}", "Total contributions",
-         f"{fmt_date(data['created'])} - Present", t["blue"], False),
-        (50, f"{streaks['current']['length']:,}", "Current streak",
-         fmt_range(streaks["current"], "No active streak"), t["amber"], True),
-        (80, f"{streaks['longest']['length']:,}", "Longest streak",
-         fmt_range(streaks["longest"], "No streak yet"), t["green"], False),
-    ]
-    for cx, value, label, sub, color, ring in cols:
-        if ring:
-            ax.add_patch(Circle((cx, 33.6), 4.4, facecolor="none",
-                                edgecolor=color, linewidth=2.4))
-        cv.text(cx, 33.6, value, 21, t["fg"] if ring else color, "bold", "center")
-        cv.text(cx, 26.2, label, 9.5, t["fg"], "bold", "center")
-        cv.text(cx, 22.9, sub, 8, t["muted"], ha="center")
+    # Left: Total Contributions
+    cv.text(18, 25.5, f"{streaks['total']:,}", 21, t["fg"], "bold", "center")
+    cv.text(18, 15.0, "Total Contributions", 11.5, t["fg"], "normal", "center")
+    cv.text(18, 8.2, f"{fmt_date(data['created'])} - Present", 9.0, t["muted"], "normal", "center")
 
-    cv.box(5, 5, 90, 12, t["tile"], t["border"], lw=0.6)
-    for i, (label, value) in enumerate(data["items"]):
-        cx = 5 + 90 / 10 * (2 * i + 1)
-        cv.text(cx, 12.4, f"{value:,}", 17, t["fg"], "bold", "center")
-        cv.text(cx, 8, label, 8.5, t["muted"], ha="center")
+    # Center: Current Streak with ring and flame at top
+    ring_y = 26.2
+    ring_r = 6.6
+    arc = Arc(
+        (50, ring_y), ring_r * 2, ring_r * 2,
+        angle=0, theta1=108, theta2=72,
+        color=t["amber"], linewidth=2.6, capstyle="round",
+    )
+    ax.add_patch(arc)
+    draw_flame(ax, 50, ring_y + ring_r - 0.2, 2.5, t["amber"])
+    cv.text(50, ring_y, f"{streaks['current']['length']:,}", 18.5, t["fg"], "bold", "center")
+    cv.text(50, 15.0, "Current Streak", 11.5, t["amber"], "bold", "center")
+    cv.text(50, 8.2, fmt_current_sub(streaks["current"], data["today"]), 9.0, t["muted"], "normal", "center")
+
+    # Right: Longest Streak
+    cv.text(82, 25.5, f"{streaks['longest']['length']:,}", 21, t["fg"], "bold", "center")
+    cv.text(82, 15.0, "Longest Streak", 11.5, t["fg"], "normal", "center")
+    cv.text(82, 8.2, fmt_range(streaks["longest"], "No streak yet"), 9.0, t["muted"], "normal", "center")
 
     cv.save(path)
 
 
 def render_languages(data, theme, path):
     t = theme
-    cv = Canvas(29, t)
+    cv = Canvas(100, 29, t, radius=2.0)
     ax = cv.ax
 
     cv.text(5, 23.6, "Top languages", 14, t["title"], "bold")
