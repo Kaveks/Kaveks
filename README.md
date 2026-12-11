@@ -88,24 +88,28 @@
 
 ---
 
-### Trophies
+<!-- ### Trophies
 
 <p align="center">
   <a href="https://github.com/ryo-ma/github-profile-trophy">
     <img src="https://github-profile-trophy-orcin-eta.vercel.app/?username=kaveks&theme=tokyonight&no-frame=true&row=2&column=4&margin-w=8&margin-h=8&title=Stars,Followers,Commits,Repositories,PullRequest,Reviews,Issues,MultipleLang" alt="Trophies" />
   </a>
-</p>
+</p> -->
 
 ### GitHub stats
 
 <p align="center">
+  <img src="stats_0000000.png" alt="GitHub stats" width="100%" />
+</p>
+
+<!-- <p align="center">
   <img height="170" src="https://github-readme-stats-eight-theta.vercel.app/api?username=kaveks&show_icons=true&theme=tokyonight&hide_border=true&count_private=true&include_all_commits=true" alt="Patrick's stats" />
   <img height="170" src="https://github-readme-stats-eight-theta.vercel.app/api/top-langs/?username=kaveks&layout=compact&theme=tokyonight&hide_border=true&langs_count=8" alt="Top languages" />
 </p>
 
 <p align="center">
   <img src="https://streak-stats.demolab.com?user=kaveks&theme=tokyonight&hide_border=true" alt="GitHub streak" />
-</p>
+</p> -->
 
 ### Contribution history
 

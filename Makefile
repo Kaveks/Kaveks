@@ -2,15 +2,20 @@ GITHUB_USERNAME ?= kaveks
 GH_TOKEN       ?=
 BRANCH         ?= main
 
-.PHONY: install generate all push sync
+.PHONY: install generate generate-graph generate-stats install&generate push sync
 
-all: install generate
+install&generate: install generate
 
 install:
 	pip install -r requirements.txt
 
-generate:
+generate-graph:
 	python3 generate_contributions.py $(GITHUB_USERNAME) $(GH_TOKEN)
+
+generate-stats:
+	python3 generate_stats.py $(GITHUB_USERNAME) $(GH_TOKEN)
+
+generate: generate-graph generate-stats
 
 push:
 	git rebase --abort 2>/dev/null || true

@@ -1,4 +1,4 @@
-name: Update contribution graph
+name: Update contribution graph and stats
 
 on:
   schedule:
@@ -32,7 +32,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
-        run: make generate
+        run: make generate-graph
+
+      - name: Generate stats card
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+        run: make generate-stats
 
       - name: Commit and push if changed
         env:
@@ -43,18 +50,32 @@ jobs:
           gh auth setup-git
 
           HASH=$(git rev-parse --short HEAD)
-          NEW_NAME="contributions_${HASH}.png"
-          CURRENT=$(git ls-files 'contributions_*.png' | head -1)
+          CHANGED=0
 
-          if [ -n "$CURRENT" ] && cmp -s contributions.png "$CURRENT"; then
-            echo "No changes to commit"
-            rm contributions.png
-          else
-            [ -n "$CURRENT" ] && git rm -f "$CURRENT"
-            mv contributions.png "$NEW_NAME"
-            git add "$NEW_NAME"
-            sed -i -E "s|contributions_[a-f0-9]{7}\.png|${NEW_NAME}|g" README.md
-            git add README.md
-            git commit -m "chore: update contribution graph [${HASH}]"
+          for BASE in contributions stats; do
+            if [ ! -f "${BASE}.png" ]; then
+              echo "${BASE}.png was not generated, skipping"
+              continue
+            fi
+
+            NEW_NAME="${BASE}_${HASH}.png"
+            CURRENT=$(git ls-files "${BASE}_*.png" | head -1)
+
+            if [ -n "$CURRENT" ] && cmp -s "${BASE}.png" "$CURRENT"; then
+              rm "${BASE}.png"
+            else
+              [ -n "$CURRENT" ] && git rm -f "$CURRENT"
+              mv "${BASE}.png" "$NEW_NAME"
+              git add "$NEW_NAME"
+              sed -i -E "s|${BASE}_[a-f0-9]{7}\.png|${NEW_NAME}|g" README.md
+              git add README.md
+              CHANGED=1
+            fi
+          done
+
+          if [ "$CHANGED" = "1" ]; then
+            git commit -m "chore: update contribution graph and stats [${HASH}]"
             git push
+          else
+            echo "No changes to commit"
           fi
