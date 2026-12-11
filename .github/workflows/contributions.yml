@@ -8,11 +8,16 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: profile-update
+  cancel-in-progress: false
+
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   update-graph:
+    name: Update contribution graph
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -34,8 +39,53 @@ jobs:
           GITHUB_USERNAME: ${{ github.repository_owner }}
         run: make generate-graph
 
+      - name: Commit and push if changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE: contributions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+
+          HASH=$(git rev-parse --short HEAD)
+          NEW_NAME="${BASE}_${HASH}.png"
+          CURRENT=$(git ls-files "${BASE}_*.png" | head -1)
+
+          if [ -n "$CURRENT" ] && cmp -s "${BASE}.png" "$CURRENT"; then
+            echo "No changes to commit"
+            rm "${BASE}.png"
+          else
+            [ -n "$CURRENT" ] && git rm -f "$CURRENT"
+            mv "${BASE}.png" "$NEW_NAME"
+            git add "$NEW_NAME"
+            sed -i -E "s|${BASE}_[a-f0-9]{7}\.png|${NEW_NAME}|g" README.md
+            git add README.md
+            git commit -m "chore: update contribution graph [${HASH}]"
+            git pull --rebase origin main
+            git push
+          fi
+
+  update-stats:
+    name: Update stats card
+    runs-on: ubuntu-latest
+    needs: update-graph
+    if: ${{ !cancelled() }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: make install
+
       - name: Generate stats card
-        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
@@ -44,38 +94,26 @@ jobs:
       - name: Commit and push if changed
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BASE: stats
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           gh auth setup-git
 
           HASH=$(git rev-parse --short HEAD)
-          CHANGED=0
+          NEW_NAME="${BASE}_${HASH}.png"
+          CURRENT=$(git ls-files "${BASE}_*.png" | head -1)
 
-          for BASE in contributions stats; do
-            if [ ! -f "${BASE}.png" ]; then
-              echo "${BASE}.png was not generated, skipping"
-              continue
-            fi
-
-            NEW_NAME="${BASE}_${HASH}.png"
-            CURRENT=$(git ls-files "${BASE}_*.png" | head -1)
-
-            if [ -n "$CURRENT" ] && cmp -s "${BASE}.png" "$CURRENT"; then
-              rm "${BASE}.png"
-            else
-              [ -n "$CURRENT" ] && git rm -f "$CURRENT"
-              mv "${BASE}.png" "$NEW_NAME"
-              git add "$NEW_NAME"
-              sed -i -E "s|${BASE}_[a-f0-9]{7}\.png|${NEW_NAME}|g" README.md
-              git add README.md
-              CHANGED=1
-            fi
-          done
-
-          if [ "$CHANGED" = "1" ]; then
-            git commit -m "chore: update contribution graph and stats [${HASH}]"
-            git push
-          else
+          if [ -n "$CURRENT" ] && cmp -s "${BASE}.png" "$CURRENT"; then
             echo "No changes to commit"
+            rm "${BASE}.png"
+          else
+            [ -n "$CURRENT" ] && git rm -f "$CURRENT"
+            mv "${BASE}.png" "$NEW_NAME"
+            git add "$NEW_NAME"
+            sed -i -E "s|${BASE}_[a-f0-9]{7}\.png|${NEW_NAME}|g" README.md
+            git add README.md
+            git commit -m "chore: update stats card [${HASH}]"
+            git pull --rebase origin main
+            git push
           fi
