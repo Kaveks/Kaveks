@@ -99,7 +99,7 @@
 ### GitHub stats
 
 <p align="center">
-  <img src="stats_06eedb0.png" alt="GitHub stats" width="100%" />
+  <img src="stats_6003bdb.png" alt="GitHub stats" width="100%" />
 </p>
 
 <!-- <p align="center">
