@@ -125,8 +125,17 @@
 
 ### Contribution history
 
+<!-- Old block, replaced because a bare <img> makes GitHub link the graph to the image file:
 <p align="center">
-  <img src="contributions_33149c4.png" alt="Multi-year contribution graph — auto-updated daily by GitHub Actions" width="100%" />
+  <img src="contributions_eb51c27.png" alt="Multi-year contribution graph — auto-updated daily by GitHub Actions" width="100%" />
+</p>
+-->
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="contributions_eb51c27.png">
+    <img alt="Multi-year contribution graph, auto-updated daily by GitHub Actions" src="contributions_eb51c27.png" width="100%">
+  </picture>
 </p>
 
 <!-- > Auto-regenerated everyday(midnight) by [`.github/workflows/contributions.yml`](.github/workflows/contributions.yml). The chart is committed back to this repo so the README always shows the latest data. -->
