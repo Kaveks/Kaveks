@@ -100,9 +100,9 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="stats-dark_1df308b.png">
-    <source media="(prefers-color-scheme: light)" srcset="stats-light_1df308b.png">
-    <img alt="GitHub stats" src="stats-light_1df308b.png" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="stats-dark_b3047f8.png">
+    <source media="(prefers-color-scheme: light)" srcset="stats-light_b3047f8.png">
+    <img alt="GitHub stats" src="stats-light_b3047f8.png" width="100%">
   </picture>
 </p>
 
