@@ -127,14 +127,14 @@
 
 <!-- Old block, replaced because a bare <img> makes GitHub link the graph to the image file:
 <p align="center">
-  <img src="contributions_b3047f8.png" alt="Multi-year contribution graph — auto-updated daily by GitHub Actions" width="100%" />
+  <img src="contributions_e6aa6c9.png" alt="Multi-year contribution graph — auto-updated daily by GitHub Actions" width="100%" />
 </p>
 -->
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="contributions_b3047f8.png">
-    <img alt="Multi-year contribution graph, auto-updated daily by GitHub Actions" src="contributions_b3047f8.png" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="contributions_e6aa6c9.png">
+    <img alt="Multi-year contribution graph, auto-updated daily by GitHub Actions" src="contributions_e6aa6c9.png" width="100%">
   </picture>
 </p>
 
