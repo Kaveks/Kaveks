@@ -12,7 +12,9 @@
 
 ### About me
 
-I'm a Software Engineer with **4+ years of experience** building backend systems and full-stack applications. I'm an open-source contributor in the [**Mifos Initiative**](https://mifos.org/) ecosystem, contributing across [**Apache Fineract**](https://github.com/apache/fineract) **(backend)** and the **Mifos web application (https://github.com/openMF/web-app)**. I'm interested in core banking systems, fintech and payment infrastructure, distributed systems, and building reliable software.
+I'm a Software Engineer with **4+ years of experience** building backend systems and full-stack applications. I'm an open-source contributor in the [**Mifos Initiative**](https://mifos.org/) ecosystem, contributing across [**Apache Fineract**](https://github.com/apache/fineract) **(backend)** and the [**Mifos web application**](https://github.com/openMF/web-app) **(frontend)**.
+
+I'm interested in core banking systems, fintech and payment infrastructure, distributed systems, and building reliable software.
 
 - 🌐 **Portfolio:** [know-patrick.vercel.app](https://know-patrick.vercel.app/)
 - 💬 **Let's talk about:** Backend engineering, fintech and payment systems, core banking, distributed systems, AI infrastructure, cloud-native applications, and full-stack development.
