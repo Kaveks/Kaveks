@@ -22,7 +22,7 @@ I'm interested in core banking systems, fintech and payment infrastructure, dist
 
 ### Connect
 
-<p align="center">
+<p align="left">
   <a href="https://www.linkedin.com/in/254pmk" target="_blank">
     <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
   </a>
