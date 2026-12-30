@@ -1,5 +1,5 @@
 <h1 align="center">Hi, I'm Patrick Mbugua 👋</h1>
-<h3 align="center">Fullstack Developer · Kenya 🇰🇪</h3>
+<h3 align="center">Software Engineer · Kenya 🇰🇪</h3>
 
 <p align="center">
   <img src="https://komarev.com/ghpvc/?username=kaveks&label=Profile%20views&color=0e75b6&style=flat" alt="Profile views" />
@@ -12,14 +12,15 @@
 
 ### About me
 
-- 🌱 Currently learning **Kotlin Multiplatform**, and working on **Mifos Mobile**, **Fineract**, and **Mifos Wallet** infrastructure
-- 👨‍💻 Portfolio → **[know-patrick.vercel.app](https://know-patrick.vercel.app/)**
-- 💬 Ask me about **Kubernetes**, **Docker**, **GitOps/Argo CD**, **Python/Django/FastAPI**, **React/Next.js**, **TypeScript**, **Tailwind CSS**, **shadcn/ui**, **Celery**, **RabbitMQ**, **Redis**
-- 📫 Reach me at **pkaveks2@gmail.com**
+I'm a Software Engineer with **4+ years of experience** building backend systems and full-stack applications. I'm an open-source contributor in the [**Mifos Initiative**](https://mifos.org/) ecosystem, contributing across [**Apache Fineract**](https://github.com/apache/fineract) **(backend)** and the **Mifos web application (frontend)**. I'm interested in core banking systems, fintech and payment infrastructure, distributed systems, and building reliable software.
+
+- 🌐 **Portfolio:** [know-patrick.vercel.app](https://know-patrick.vercel.app/)
+- 💬 **Let's talk about:** Backend engineering, fintech and payment systems, core banking, distributed systems, AI infrastructure, cloud-native applications, and full-stack development.
+- 📧 **Email:** [pkaveks2@gmail.com](mailto:pkaveks2@gmail.com)
 
 ### Connect
 
-<p>
+<p align="center">
   <a href="https://www.linkedin.com/in/254pmk" target="_blank">
     <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
   </a>
@@ -88,14 +89,6 @@
 
 ---
 
-<!-- ### Trophies
-
-<p align="center">
-  <a href="https://github.com/ryo-ma/github-profile-trophy">
-    <img src="https://github-profile-trophy-orcin-eta.vercel.app/?username=kaveks&theme=tokyonight&no-frame=true&row=2&column=4&margin-w=8&margin-h=8&title=Stars,Followers,Commits,Repositories,PullRequest,Reviews,Issues,MultipleLang" alt="Trophies" />
-  </a>
-</p> -->
-
 ### GitHub stats
 
 <p align="center">
@@ -113,15 +106,6 @@
     <img alt="Top languages" src="languages-light_b203349.png" width="100%">
   </picture>
 </p>
-
-<!-- <p align="center">
-  <img height="170" src="https://github-readme-stats-eight-theta.vercel.app/api?username=kaveks&show_icons=true&theme=tokyonight&hide_border=true&count_private=true&include_all_commits=true" alt="Patrick's stats" />
-  <img height="170" src="https://github-readme-stats-eight-theta.vercel.app/api/top-langs/?username=kaveks&layout=compact&theme=tokyonight&hide_border=true&langs_count=8" alt="Top languages" />
-</p>
-
-<p align="center">
-  <img src="https://streak-stats.demolab.com?user=kaveks&theme=tokyonight&hide_border=true" alt="GitHub streak" />
-</p> -->
 
 ### Contribution history
 
