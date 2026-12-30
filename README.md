@@ -12,7 +12,7 @@
 
 ### About me
 
-I'm a Software Engineer with **4+ years of experience** building backend systems and full-stack applications. I'm an open-source contributor in the [**Mifos Initiative**](https://mifos.org/) ecosystem, contributing across [**Apache Fineract**](https://github.com/apache/fineract) **(backend)** and the [**Mifos web application**](https://github.com/openMF/web-app) **(frontend)**.
+I'm a Software Engineer with **4+ years of experience** building backend systems and full-stack applications. Open-source contributor in the [**Mifos Initiative**](https://mifos.org/) ecosystem, contributing across [**Apache Fineract**](https://github.com/apache/fineract) **(backend)** and the [**Mifos web application**](https://github.com/openMF/web-app) **(frontend)**.
 
 I'm interested in core banking systems, fintech and payment infrastructure, distributed systems, and building reliable software.
 
