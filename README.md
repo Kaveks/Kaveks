@@ -95,9 +95,9 @@ I'm interested in core banking systems, fintech and payment infrastructure, dist
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="stats-dark_5cd09ba.png">
-    <source media="(prefers-color-scheme: light)" srcset="stats-light_5cd09ba.png">
-    <img alt="GitHub stats" src="stats-light_5cd09ba.png" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="stats-dark_295b413.png">
+    <source media="(prefers-color-scheme: light)" srcset="stats-light_295b413.png">
+    <img alt="GitHub stats" src="stats-light_295b413.png" width="100%">
   </picture>
 </p>
 
